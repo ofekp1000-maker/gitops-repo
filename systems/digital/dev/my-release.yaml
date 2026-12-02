@@ -1,0 +1,54 @@
+---
+# Source: python-app-chart/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-release
+spec:
+  type: NodePort
+  selector:
+    app: my-release
+  ports:
+    - port: 5000
+      targetPort: 5000
+---
+# Source: python-app-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-release
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-release
+  template:
+    metadata:
+      labels:
+        app: my-release
+    spec:
+      containers:
+        - name: my-release
+          image: "ofekp002/my-python-app:15"
+          ports:
+            - containerPort: 5000
+---
+# Source: python-app-chart/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: my-release
+  labels:
+    app: my-release
+spec:
+  rules:
+    - host: ofek-app.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: my-release
+                port:
+                  number: 5000
